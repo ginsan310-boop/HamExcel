@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thành Thạo Công Thức Excel</title>
+    <!-- Thư viện Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Thư viện React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Thư viện Babel để chạy JSX trên trình duyệt -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+        }
+        .animate-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Lấy các Hook từ đối tượng React toàn cục
+        const { useState, useEffect, useRef } = React;
+
+        // --- Hệ thống Icon SVG tự vẽ (Đã sửa lỗi Adjacent JSX elements bằng Fragment <> </>) ---
+        const Icon = ({ name, className = "w-6 h-6" }) => {
+            const icons = {
+                book: (
+                    <>
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    </>
+                ),
+                edit: (
+                    <>
+                        <path d="M12 20h9"/>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                    </>
+                ),
+                check: <polyline points="20 6 9 17 4 12"/>,
+                alert: (
+                    <>
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </>
+                ),
+                calc: (
+                    <>
+                        <rect x="4" y="2" width="16" height="20" rx="2"/>
+                        <line x1="8" y1="6" x2="16" y2="6"/>
+                        <line x1="16" y1="14" x2="16" y2="18"/>
+                        <path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/>
+                        <path d="M12 14h.01"/><path d="M8 14h.01"/>
+                        <path d="M12 18h.01"/><path d="M8 18h.01"/>
+                    </>
+                ),
+                zap: <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>,
+                trophy: (
+                    <>
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                        <path d="M4 22h16"/>
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                    </>
+                ),
+                star: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>,
+                volume: (
+                    <>
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </>
+                ),
+                mute: (
+                    <>
+                        <line x1="23" y1="9" x2="17" y2="15"/>
+                        <line x1="17" y1="9" x2="23" y2="15"/>
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    </>
+                ),
+                mouse: (
+                    <>
+                        <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
+                        <path d="m13 13 6 6"/>
+                    </>
+                ),
+                grid: (
+                    <>
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="3" y1="9" x2="21" y2="9"/>
+                        <line x1="3" y1="15" x2="21" y2="15"/>
+                        <line x1="9" y1="3" x2="9" y2="21"/>
+                        <line x1="15" y1="3" x2="15" y2="21"/>
+                    </>
+                ),
+                layers: (
+                    <>
+                        <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.1 6.27a2 2 0 0 0 0 3.66l9.07 4.09a2 2 0 0 0 1.66 0l9.07-4.09a2 2 0 0 0 0-3.66z"/>
+                        <path d="m2.1 14.07 9.07 4.09a2 2 0 0 0 1.66 0l9.07-4.09"/>
+                        <path d="m2.1 19.07 9.07 4.09a2 2 0 0 0 1.66 0l9.07-4.09"/>
+                    </>
+                ),
+                code: (
+                    <>
+                        <polyline points="16 18 22 12 16 6"/>
+                        <polyline points="8 6 2 12 8 18"/>
+                    </>
+                ),
+                refresh: (
+                    <>
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                        <path d="M16 16h5v5"/>
+                    </>
+                )
+            };
+            return (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    {icons[name] || <circle cx="12" cy="12" r="10" />}
+                </svg>
+            );
+        };
+
+        // --- Dữ liệu ---
+        const functionsData = [
+            { 
+                id: 'sum', name: 'SUM', title: 'Hàm Tính Tổng', icon: 'calc', color: 'from-blue-500 to-cyan-500', lightColor: 'bg-blue-50 text-blue-700',
+                description: 'Dùng để cộng các giá trị lại với nhau.', syntax: '=SUM(số_thứ_1, [số_thứ_2], ...)',
+                components: [{ type: 'Ô đơn', val: 'B2' }, { type: 'Số cụ thể', val: '50' }, { type: 'Vùng', val: 'B2:B6' }],
+                examples: [{ label: 'Ô đơn lẻ', code: '=SUM(B2)' }, { label: 'Số cụ thể', code: '=SUM(50)' }, { label: 'Vùng dữ liệu', code: '=SUM(B2:B6)' }]
+            },
+            { 
+                id: 'min', name: 'MIN', title: 'Hàm Nhỏ Nhất', icon: 'calc', color: 'from-emerald-500 to-teal-500', lightColor: 'bg-emerald-50 text-emerald-700',
+                description: 'Tìm số nhỏ nhất trong các giá trị chọn.', syntax: '=MIN(số_thứ_1, [số_thứ_2], ...)',
+                components: [{ type: 'Ô đơn', val: 'B2' }, { type: 'Số cụ thể', val: '10' }, { type: 'Vùng', val: 'B2:B6' }],
+                examples: [{ label: 'Ô đơn lẻ', code: '=MIN(B2)' }, { label: 'Số cụ thể', code: '=MIN(10, 20)' }, { label: 'Vùng dữ liệu', code: '=MIN(B2:B6)' }]
+            },
+            { 
+                id: 'max', name: 'MAX', title: 'Hàm Lớn Nhất', icon: 'calc', color: 'from-orange-500 to-yellow-500', lightColor: 'bg-orange-50 text-orange-700',
+                description: 'Tìm số lớn nhất trong các giá trị chọn.', syntax: '=MAX(số_thứ_1, [số_thứ_2], ...)',
+                components: [{ type: 'Ô đơn', val: 'B4' }, { type: 'Số cụ thể', val: '1000' }, { type: 'Vùng', val: 'B2:B6' }],
+                examples: [{ label: 'Ô đơn lẻ', code: '=MAX(B4)' }, { label: 'Số cụ thể', code: '=MAX(1000, 500)' }, { label: 'Vùng dữ liệu', code: '=MAX(B2:B6)' }]
+            },
+            { 
+                id: 'average', name: 'AVERAGE', title: 'Hàm Trung Bình', icon: 'calc', color: 'from-purple-500 to-indigo-500', lightColor: 'bg-purple-50 text-purple-700',
+                description: 'Tính trung bình cộng của các giá trị.', syntax: '=AVERAGE(số_thứ_1, [số_thứ_2], ...)',
+                components: [{ type: 'Ô đơn', val: 'B2' }, { type: 'Số cụ thể', val: '50' }, { type: 'Vùng', val: 'B2:B6' }],
+                examples: [{ label: 'Ô đơn lẻ', code: '=AVERAGE(B2)' }, { label: 'Số cụ thể', code: '=AVERAGE(10, 20)' }, { label: 'Vùng dữ liệu', code: '=AVERAGE(B2:B6)' }]
+            },
+            { 
+                id: 'count', name: 'COUNT', title: 'Hàm Đếm Số', icon: 'calc', color: 'from-pink-500 to-rose-500', lightColor: 'bg-pink-50 text-pink-700',
+                description: 'Đếm xem có bao nhiêu ô chứa con số.', syntax: '=COUNT(giá_trị_1, [giá_trị_2], ...)',
+                components: [{ type: 'Ô đơn', val: 'B3' }, { type: 'Số cụ thể', val: '100' }, { type: 'Vùng', val: 'B2:B6' }],
+                examples: [{ label: 'Ô đơn lẻ', code: '=COUNT(B3)' }, { label: 'Số cụ thể', code: '=COUNT(100, 200)' }, { label: 'Vùng dữ liệu', code: '=COUNT(B2:B6)' }]
+            }
+        ];
+
+        const practiceData = [
+            { label: 'Sản phẩm A', value: 150 },
+            { label: 'Sản phẩm B', value: 200 },
+            { label: 'Sản phẩm C', value: 50 },
+            { label: 'Sản phẩm D', value: 300 },
+            { label: 'Sản phẩm E', value: 100 },
+        ];
+
+        const quizQuestions = [
+            { id: 'sum_range', label: 'Tính TỔNG (Vùng dữ liệu)', hint: 'Cộng tất cả từ B2 đến B6', expected: '=SUM(B2:B6)' },
+            { id: 'sum_single', label: 'Tính TỔNG (Ô đơn lẻ)', hint: 'Cộng ô B2 và ô B6 (dấu phẩy)', expected: '=SUM(B2,B6)' },
+            { id: 'max_range', label: 'Tìm LỚN NHẤT (Vùng dữ liệu)', hint: 'Số lớn nhất từ B2 đến B6', expected: '=MAX(B2:B6)' },
+            { id: 'max_const', label: 'Tìm LỚN NHẤT (Vùng + Số)', hint: 'Vùng B2:B6 và số 500', expected: '=MAX(B2:B6,500)' },
+            { id: 'min_range', label: 'Tìm NHỎ NHẤT (Vùng dữ liệu)', hint: 'Số bé nhất từ B2 đến B6', expected: '=MIN(B2:B6)' },
+            { id: 'avg_range', label: 'Tính TRUNG BÌNH (Vùng)', hint: 'Trung bình toàn bộ B2 đến B6', expected: '=AVERAGE(B2:B6)' },
+            { id: 'avg_const', label: 'Tính TRUNG BÌNH (Ô + Số)', hint: 'Ô B2 và số 100', expected: '=AVERAGE(B2,100)' },
+            { id: 'count_range', label: 'ĐẾM số ô chứa số', hint: 'Đếm số ô có số trong dãy B2:B6', expected: '=COUNT(B2:B6)' }
+        ];
+
+        // --- Component App ---
+        function App() {
+            const [view, setView] = useState('theory');
+            const [selectedFunc, setSelectedFunc] = useState(functionsData[0]);
+            const [isMuted, setIsMuted] = useState(true);
+            const [answers, setAnswers] = useState({});
+            const [results, setResults] = useState({});
+            const [showCelebration, setShowCelebration] = useState(false);
+
+            const bgMusicRef = useRef(null);
+            const correctSfxRef = useRef(null);
+            const wrongSfxRef = useRef(null);
+            const winSfxRef = useRef(null);
+            const clickSfxRef = useRef(null);
+
+            const SOUND_URLS = {
+                bg: "https://assets.mixkit.co/music/preview/mixkit-positive-vibe-124.mp3",
+                correct: "https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-reward-952.mp3",
+                wrong: "https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3",
+                win: "https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3",
+                click: "https://assets.mixkit.co/sfx/preview/mixkit-classic-click-1117.mp3"
+            };
+
+            useEffect(() => {
+                bgMusicRef.current = new Audio(SOUND_URLS.bg);
+                bgMusicRef.current.loop = true;
+                bgMusicRef.current.volume = 0.2;
+                correctSfxRef.current = new Audio(SOUND_URLS.correct);
+                wrongSfxRef.current = new Audio(SOUND_URLS.wrong);
+                winSfxRef.current = new Audio(SOUND_URLS.win);
+                clickSfxRef.current = new Audio(SOUND_URLS.click);
+                return () => bgMusicRef.current.pause();
+            }, []);
+
+            const toggleMute = () => {
+                const newState = !isMuted;
+                setIsMuted(newState);
+                if (!newState) bgMusicRef.current.play().catch(() => {});
+                else bgMusicRef.current.pause();
+            };
+
+            const playSFX = (audioRef) => {
+                if (!isMuted && audioRef.current) {
+                    audioRef.current.currentTime = 0;
+                    audioRef.current.play().catch(() => {});
+                }
+            };
+
+            const handleCheck = (id) => {
+                const question = quizQuestions.find(q => q.id === id);
+                const userInput = (answers[id] || "").toUpperCase().replace(/\s+/g, '');
+                const correctInput = question.expected.toUpperCase().replace(/\s+/g, '');
+                const isCorrect = userInput === correctInput;
+                
+                const newResults = { ...results, [id]: isCorrect };
+                setResults(newResults);
+
+                if (isCorrect) playSFX(correctSfxRef); else playSFX(wrongSfxRef);
+
+                if (Object.values(newResults).filter(v => v === true).length === quizQuestions.length) {
+                    playSFX(winSfxRef);
+                    setShowCelebration(true);
+                }
+            };
+
+            const resetPractice = () => {
+                playSFX(clickSfxRef);
+                setAnswers({});
+                setResults({});
+                setShowCelebration(false);
+            };
+
+            const progress = Math.round((Object.values(results).filter(v => v === true).length / quizQuestions.length) * 100);
+
+            return (
+                <div className="min-h-screen pb-24">
+                    <div className="max-w-6xl mx-auto p-4 md:p-8">
+                        {/* Sound Button */}
+                        <div className="fixed bottom-6 right-6 z-50">
+                            <button onClick={toggleMute} className={`p-4 rounded-full shadow-2xl transition-all ${isMuted ? 'bg-white text-slate-400' : 'bg-blue-600 text-white animate-pulse'}`}>
+                                <Icon name={isMuted ? 'mute' : 'volume'} className="w-6 h-6" />
+                            </button>
+                        </div>
+
+                        <header className="mb-10 text-center">
+                            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-50 text-blue-600 rounded-full text-sm font-bold mb-4 border border-blue-100"><Icon name="zap" className="w-4 h-4"/> Ứng dụng học tập</div>
+                            <h1 className="text-4xl md:text-5xl font-black mb-4 text-slate-900 tracking-tight leading-tight">Thành Thạo <span className="text-blue-600">Công Thức</span> Excel</h1>
+                            <p className="text-slate-500 text-lg italic">"Học cách điều khiển các con số thật dễ dàng!"</p>
+                        </header>
+
+                        <div className="flex justify-center mb-10">
+                            <div className="bg-white p-2 rounded-2xl shadow-xl flex border border-slate-200">
+                                <button onClick={() => {setView('theory'); playSFX(clickSfxRef);}} className={`flex items-center gap-3 px-8 py-4 rounded-xl font-black text-lg transition-all ${view === 'theory' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-50'}`}>
+                                    <Icon name="book" className="w-6 h-6"/> 1. Xem hướng dẫn
+                                </button>
+                                <button onClick={() => {setView('practice'); playSFX(clickSfxRef);}} className={`flex items-center gap-3 px-8 py-4 rounded-xl font-black text-lg transition-all ${view === 'practice' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-50'}`}>
+                                    <Icon name="edit" className="w-6 h-6"/> 2. Thử thách
+                                </button>
+                            </div>
+                        </div>
+
+                        {view === 'theory' ? (
+                            <div className="space-y-8 animate-in">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div className="bg-white p-8 rounded-3xl border shadow-sm hover:shadow-xl transition-all text-center">
+                                        <div className="bg-blue-50 w-14 h-14 rounded-2xl flex items-center justify-center text-blue-600 mx-auto mb-4"><Icon name="mouse" className="w-8 h-8"/></div>
+                                        <h3 className="font-black text-slate-900 text-xl">Địa chỉ ô (A1)</h3>
+                                    </div>
+                                    <div className="bg-white p-8 rounded-3xl border shadow-sm hover:shadow-xl transition-all text-center">
+                                        <div className="bg-emerald-50 w-14 h-14 rounded-2xl flex items-center justify-center text-emerald-600 mx-auto mb-4"><Icon name="grid" className="w-8 h-8"/></div>
+                                        <h3 className="font-black text-slate-900 text-xl">Vùng dữ liệu (A1:A5)</h3>
+                                    </div>
+                                    <div className="bg-white p-8 rounded-3xl border shadow-sm hover:shadow-xl transition-all text-center">
+                                        <div className="bg-orange-50 w-14 h-14 rounded-2xl flex items-center justify-center text-orange-600 mx-auto mb-4"><Icon name="calc" className="w-8 h-8"/></div>
+                                        <h3 className="font-black text-slate-900 text-xl">Số cụ thể (100)</h3>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                                    {functionsData.map(f => (
+                                        <button key={f.id} onClick={() => {setSelectedFunc(f); playSFX(clickSfxRef);}} className={`p-6 rounded-3xl border-2 transition-all font-black text-xl transform hover:-translate-y-1 ${selectedFunc.id === f.id ? `bg-gradient-to-br ${f.color} text-white shadow-2xl scale-105 border-transparent` : 'bg-white border-slate-100'}`}>{f.name}</button>
+                                    ))}
+                                </div>
+
+                                {selectedFunc && (
+                                    <div className="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border animate-in">
+                                        <div className={`h-3 bg-gradient-to-r ${selectedFunc.color}`}></div>
+                                        <div className="p-8 md:p-14">
+                                            <div className="flex flex-col lg:flex-row gap-16">
+                                                <div className="flex-1 space-y-10">
+                                                    <div className="flex items-center gap-6">
+                                                        <div className={`p-4 rounded-2xl bg-gradient-to-br ${selectedFunc.color} text-white shadow-lg`}><Icon name="zap" className="w-8 h-8"/></div>
+                                                        <h2 className="text-4xl font-black text-slate-900 tracking-tight">{selectedFunc.title}</h2>
+                                                    </div>
+                                                    <p className="text-slate-600 text-xl leading-relaxed">{selectedFunc.description}</p>
+                                                    <div className="space-y-4">
+                                                        <div className="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><Icon name="code" className="w-4 h-4"/> Cách viết công thức</div>
+                                                        <div className="bg-slate-900 rounded-[2rem] p-8 shadow-2xl"><code className="text-green-400 text-2xl md:text-3xl font-mono block">{selectedFunc.syntax}</code></div>
+                                                    </div>
+                                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                                        {selectedFunc.components.map((c, i) => (
+                                                            <div key={i} className="p-6 bg-slate-50 rounded-2xl border hover:bg-white hover:border-blue-200 transition-all shadow-sm">
+                                                                <span className="font-black text-blue-600 text-sm mb-2 block uppercase tracking-wider">{c.type}</span>
+                                                                <span className="font-mono font-bold text-2xl text-slate-900">{c.val}</span>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                                <div className="lg:w-[28rem] shrink-0">
+                                                    <div className={`rounded-[2rem] p-10 ${selectedFunc.lightColor} border-2 border-current border-opacity-10 h-full shadow-inner`}>
+                                                        <h4 className="font-black uppercase text-sm mb-8 flex items-center gap-3 border-b border-current border-opacity-20 pb-6 tracking-widest"><Icon name="zap" className="w-6 h-6"/> 3 Ví dụ tương ứng</h4>
+                                                        <div className="space-y-10">
+                                                            {selectedFunc.examples.map((ex, idx) => (
+                                                                <div key={idx} className="group">
+                                                                    <div className="text-xs uppercase font-black opacity-50 mb-3 tracking-widest">{ex.label}</div>
+                                                                    <div className="bg-white p-5 rounded-2xl shadow-sm font-mono text-lg text-blue-600 font-bold mb-2 break-all group-hover:scale-105 transition-all">{ex.code}</div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="space-y-12 animate-in">
+                                <div className="bg-white p-8 rounded-[2rem] shadow-xl border flex flex-col md:flex-row items-center gap-8">
+                                    <div className="text-center md:text-left min-w-[200px]">
+                                        <h3 className="font-black text-slate-900 text-2xl flex items-center gap-3"><Icon name="star" className="text-yellow-500 fill-yellow-500 w-8 h-8"/> Thử thách</h3>
+                                        <p className="text-slate-500 font-medium">{progress}% hoàn thành</p>
+                                    </div>
+                                    <div className="w-full h-6 bg-slate-100 rounded-full overflow-hidden p-1 shadow-inner relative">
+                                        <div className="h-full bg-gradient-to-r from-blue-600 to-indigo-500 rounded-full transition-all duration-1000 shadow-lg" style={{ width: `${progress}%` }}></div>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border-2 border-slate-100">
+                                    <div className="bg-[#217346] px-8 py-5 flex items-center justify-between text-white shadow-lg">
+                                        <span className="font-black text-lg tracking-wider flex items-center gap-3"><Icon name="grid" className="w-6 h-6"/> BẢNG DỮ LIỆU THỰC HÀNH</span>
+                                        <button onClick={resetPractice} className="bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-xl font-black text-sm border border-white/10 transition-all flex items-center gap-2">
+                                            <Icon name="refresh" className="w-4 h-4"/> LÀM LẠI
+                                        </button>
+                                    </div>
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-left">
+                                            <thead>
+                                                <tr className="bg-slate-50 text-xs font-black text-slate-400 uppercase tracking-widest">
+                                                    <th className="w-20 py-6 text-center bg-slate-100/50">Dòng</th>
+                                                    <th className="px-10 py-6 border-l border-r">Cột A</th>
+                                                    <th className="px-10 py-6 text-right">Cột B</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {practiceData.map((row, idx) => (
+                                                    <tr key={idx} className="hover:bg-green-50 transition-all group border-b last:border-0">
+                                                        <td className="py-6 text-center font-mono font-bold text-slate-400 bg-slate-50/30 group-hover:bg-green-100/30">{idx + 2}</td>
+                                                        <td className="px-10 py-4 border-l border-r font-black text-slate-800">{row.label}</td>
+                                                        <td className="px-10 py-6 text-right font-mono font-black text-green-700 text-2xl">{row.value}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-10">
+                                    {quizQuestions.map((q, idx) => (
+                                        <div key={q.id} className={`p-10 rounded-[2.5rem] border-4 transition-all duration-300 transform hover:scale-[1.01] ${results[q.id] === true ? 'border-emerald-500 bg-emerald-50 shadow-xl shadow-emerald-100' : 'bg-white border-slate-100 shadow-xl shadow-slate-200'}`}>
+                                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-10">
+                                                <div className="flex items-start gap-6">
+                                                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-2xl shrink-0 shadow-lg ${results[q.id] === true ? 'bg-emerald-500 text-white' : 'bg-slate-900 text-white'}`}>{idx + 1}</div>
+                                                    <div>
+                                                        <h4 className="text-3xl font-black text-slate-900 mb-2 tracking-tight">{q.label}</h4>
+                                                        <p className="text-xl text-slate-500 font-medium italic leading-relaxed">"{q.hint}"</p>
+                                                    </div>
+                                                </div>
+                                                {results[q.id] === true && <div className="flex items-center gap-3 bg-emerald-500 text-white px-8 py-3 rounded-2xl font-black shadow-lg animate-in zoom-in-50"><Icon name="check" className="w-6 h-6"/> ĐÚNG!</div>}
+                                                {results[q.id] === false && <div className="flex items-center gap-3 bg-rose-500 text-white px-8 py-3 rounded-2xl font-black shadow-lg animate-in shake"><Icon name="alert" className="w-6 h-6"/> THỬ LẠI!</div>}
+                                            </div>
+                                            <div className="relative group/input">
+                                                <span className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-300 font-mono text-4xl font-black pointer-events-none transition-all group-focus-within/input:text-blue-500">fx</span>
+                                                <input 
+                                                    type="text"
+                                                    value={answers[q.id] || ""}
+                                                    onChange={(e) => setAnswers({...answers, [q.id]: e.target.value})}
+                                                    onKeyDown={(e) => e.key === 'Enter' && handleCheck(q.id)}
+                                                    className={`w-full pl-24 pr-52 py-10 bg-slate-50 border-4 rounded-[2rem] font-mono text-3xl font-bold focus:bg-white outline-none transition-all shadow-inner ${results[q.id] === true ? 'border-emerald-200 focus:border-emerald-500' : 'border-slate-50 focus:border-blue-500'}`}
+                                                    placeholder="=TÊN_HÀM(ĐỐI SỐ)"
+                                                />
+                                                <button onClick={() => handleCheck(q.id)} className={`absolute right-4 top-4 bottom-4 px-12 rounded-[1.5rem] font-black text-xl transition-all shadow-xl active:scale-95 ${results[q.id] === true ? 'bg-emerald-500 text-white' : 'bg-slate-900 text-white hover:bg-blue-600'}`}>
+                                                    {results[q.id] === true ? 'ĐÃ XONG' : 'KIỂM TRA'}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {showCelebration && (
+                            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/90 backdrop-blur-2xl animate-in">
+                                <div className="bg-white rounded-[4rem] p-20 max-w-3xl w-full text-center shadow-[0_0_100px_rgba(59,130,246,0.3)] relative overflow-hidden border-4 border-blue-50">
+                                    <div className="absolute top-0 left-0 w-full h-4 bg-gradient-to-r from-blue-400 via-green-400 to-yellow-400"></div>
+                                    <Icon name="trophy" className="w-32 h-32 text-yellow-500 mx-auto mb-10 animate-bounce"/>
+                                    <h2 className="text-6xl font-black text-slate-900 mb-8 tracking-tight">Huyền Thoại Excel!</h2>
+                                    <p className="text-2xl text-slate-500 mb-14 font-medium leading-relaxed italic">"Bạn đã chinh phục toàn bộ các thử thách một cách xuất sắc."</p>
+                                    <button onClick={() => {setShowCelebration(false); setView('theory'); playSFX(clickSfxRef);}} className="w-full py-8 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-3xl font-black rounded-[2.5rem] shadow-2xl hover:shadow-blue-300 transform hover:-translate-y-2 transition-all active:scale-95">
+                                        QUAY LẠI HỌC THÊM 🚀
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // Khởi tạo root
+        const rootElement = document.getElementById('root');
+        if (rootElement) {
+            const root = ReactDOM.createRoot(rootElement);
+            root.render(<App />);
+        }
+    </script>
+</body>
+</html>
